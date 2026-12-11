@@ -238,16 +238,19 @@ const baseDestinations: PackageDestination[] = [
     region: "Asia",
     image: "/destinations/japan.webp",
     intro:
-      "Japan packages cover Tokyo, Kyoto, Osaka and Mount Fuji, with bullet-train travel between cities. Many of our travellers combine Japan with South Korea or Hong Kong on a group tour.",
+      "Japan tour packages from Pakistan cover Osaka, Kyoto, Nara, Tokyo and Mount Fuji, with bullet-train travel between cities. Our Japan group tour for January to February 2027 is open for booking (7 days, 6 nights, flights, 3-star hotels and meals included), and we also plan custom Japan packages around your dates and budget.",
     bestTime: "Late March to April for cherry blossoms and October to November for autumn colours; summer is hot and humid; winter suits snow and onsen.",
     places: ["Tokyo", "Kyoto temples and Fushimi Inari", "Osaka and Universal Studios Japan", "Mount Fuji and Hakone", "Hiroshima", "Nara"],
-    ideas: ["7 to 9 day Tokyo, Kyoto and Osaka", "Japan with Mount Fuji", "Japan, South Korea and Hong Kong group tour"],
+    ideas: ["7 day Osaka and Tokyo group tour with the bullet train (January to February 2027)", "7 to 9 day Tokyo, Kyoto and Osaka custom package", "Japan with Mount Fuji and Hakone", "Japan and South Korea combined trip"],
     visaNote: "Pakistani passport holders need a Japanese visa. It requires a clear itinerary, financial documents and proof of ties to Pakistan.",
     visaSlug: "japan",
-    tourSlug: "japan-south-korea-group-tour",
+    tourSlug: "japan-group-tour",
     related: ["south-korea", "hong-kong", "singapore", "thailand"],
     faqs: [
-      { question: "Is there a Japan group tour?", answer: "Yes, our Japan and South Korea group tours include Japan. Contact us for the current departure." },
+      { question: "Is there a Japan group tour from Pakistan?", answer: "Yes. Our Japan group tour runs in January to February 2027 for 7 days and 6 nights, covering Osaka, Kyoto, Nara, Tokyo and Mount Fuji with the Osaka to Tokyo bullet train. Seats are limited, so call or WhatsApp 0311-1666076 to check availability, the price and the booking terms." },
+      { question: "What do Japan tour packages from Pakistan usually include?", answer: "Return flights, hotels, meals or breakfast, transfers and sightseeing tours. Our 2027 group tour includes return flight tickets, 3-star hotels, the bullet train, sightseeing and meals (breakfast 6, lunch 5, dinner 6). Always compare what each quote includes before you pay." },
+      { question: "Do I need a visa for Japan from Pakistan?", answer: "Yes. Pakistani passport holders need a Japanese visa, decided only by the Japanese authorities. We guide your file with a document checklist and review, but approval is never guaranteed." },
+      { question: "What is the weather like in Japan in January and February?", answer: "Winter: cold, commonly around 0 to 10 degrees Celsius in Osaka and Tokyo, with dry air and often clear views of Mount Fuji. Cherry blossom comes later, in late March and April." },
       { question: "How long should I spend in Japan?", answer: "A week covers Tokyo, Kyoto and Osaka. Ten days adds Hiroshima or Hokkaido." },
     ],
   },
@@ -556,7 +559,7 @@ const extras: Record<string, Pick<PackageDestination, "sections" | "guides">> = 
     guides: ["canada-group-tour-niagara-toronto-banff-ottawa"],
   },
   japan: {
-    guides: ["japan-visa-for-pakistanis-documents-process", "japan-or-south-korea-first-asia-trip-from-pakistan"],
+    guides: ["japan-group-tour-2027-from-pakistan-itinerary-visa-what-to-pack", "japan-visa-for-pakistanis-documents-process", "japan-or-south-korea-first-asia-trip-from-pakistan"],
   },
   "south-korea": {
     guides: ["japan-or-south-korea-first-asia-trip-from-pakistan"],
