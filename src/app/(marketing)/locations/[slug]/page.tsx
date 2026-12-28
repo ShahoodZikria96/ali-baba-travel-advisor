@@ -175,6 +175,11 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             <a href={`tel:${office.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
               <Phone size={15} className="shrink-0" /> {office.phone}
             </a>
+            {office.phoneSecondary && (
+              <a href={`tel:${office.phoneSecondary.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
+                <Phone size={15} className="shrink-0" /> {office.phoneSecondary}
+              </a>
+            )}
           </div>
           <a
             href={office.mapUrl}

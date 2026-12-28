@@ -85,7 +85,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
 const officeFallback: Office[] = offices.map((o) => {
   const c = locationContent.find((l) => l.slug === o.slug);
   return {
-    id: o.slug, slug: o.slug, city: o.city, address: o.address, phone: o.phone, hours: o.hours, mapUrl: o.mapUrl,
+    id: o.slug, slug: o.slug, city: o.city, address: o.address, phone: o.phone, phoneSecondary: o.phoneSecondary ?? null, hours: o.hours, mapUrl: o.mapUrl,
     openingDate: o.openingDate ? new Date(o.openingDate) : null,
     intro: c?.intro ?? "", localContext: c?.localContext ?? "", servicesOffered: c?.servicesOffered ?? [],
     updatedAt,
@@ -93,12 +93,12 @@ const officeFallback: Office[] = offices.map((o) => {
 });
 
 type ApiOffice = {
-  id: number; slug: string; city: string; address: string; phone: string; hours: string; map_url: string;
+  id: number; slug: string; city: string; address: string; phone: string; phone_secondary?: string | null; hours: string; map_url: string;
   opening_date: string | null; intro: string | null; local_context: string | null; services_offered: string[] | null;
   updated_at: string;
 };
 const fromApiOffice = (o: ApiOffice): Office => ({
-  id: o.slug, slug: o.slug, city: o.city, address: o.address, phone: o.phone, hours: o.hours, mapUrl: o.map_url,
+  id: o.slug, slug: o.slug, city: o.city, address: o.address, phone: o.phone, phoneSecondary: o.phone_secondary ?? null, hours: o.hours, mapUrl: o.map_url,
   openingDate: o.opening_date ? new Date(o.opening_date) : null, intro: o.intro ?? "", localContext: o.local_context ?? "",
   servicesOffered: o.services_offered ?? [], updatedAt: new Date(o.updated_at),
 });

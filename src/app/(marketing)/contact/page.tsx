@@ -80,6 +80,11 @@ export default async function ContactPage() {
                   <a href={`tel:${o.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
                     <Phone size={15} className="shrink-0" /> {o.phone}
                   </a>
+                  {o.phoneSecondary && (
+                    <a href={`tel:${o.phoneSecondary.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
+                      <Phone size={15} className="shrink-0" /> {o.phoneSecondary}
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

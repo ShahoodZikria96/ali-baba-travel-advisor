@@ -2,7 +2,7 @@
 // into static HTML at build time (no database on the website).
 export interface Faq { id: string; question: string; answer: string }
 export interface Office {
-  id: string; slug: string; city: string; address: string; phone: string; hours: string; mapUrl: string;
+  id: string; slug: string; city: string; address: string; phone: string; phoneSecondary: string | null; hours: string; mapUrl: string;
   openingDate: Date | null; intro: string; localContext: string; servicesOffered: string[];
   updatedAt: Date;
 }
