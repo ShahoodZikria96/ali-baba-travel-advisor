@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 import { getOffices } from "@/lib/content";
+import { telHref } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 
 function formatOpeningDate(date: Date) {
@@ -64,7 +65,7 @@ export async function OfficeLocations() {
                         <Clock size={15} className="shrink-0" />
                         {office.hours}
                       </p>
-                      <a href={`tel:${office.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
+                      <a href={telHref(office.phone)} className="flex items-center gap-2 hover:text-primary">
                         <Phone size={15} className="shrink-0" />
                         {office.phone}
                       </a>

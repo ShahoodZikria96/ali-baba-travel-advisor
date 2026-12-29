@@ -6,6 +6,11 @@ export function whatsappHref(message: string, whatsappNumber: string) {
   return `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
 
+/** First number when a phone field holds more than one, comma-separated (e.g. a main + secondary number stored together). */
+export function primaryPhone(phone: string): string {
+  return phone.split(",")[0].trim();
+}
+
 export function telHref(phone: string) {
-  return `tel:${phone.replace(/\s/g, "")}`;
+  return `tel:${primaryPhone(phone).replace(/\s/g, "")}`;
 }
