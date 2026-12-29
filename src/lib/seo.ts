@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/data/site";
+import { primaryPhone } from "@/lib/whatsapp";
+import type { Office } from "@/lib/types";
 
 /** Canonical origin. Override with NEXT_PUBLIC_SITE_URL (no trailing slash). Non-www is canonical. */
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://alibabatraveladvisor.com").replace(/\/$/, "");
@@ -19,12 +21,23 @@ export function fitTitle(candidates: string[], max = MAX_TITLE_LENGTH): string {
   return candidates.find((c) => c.length <= max) ?? candidates[candidates.length - 1];
 }
 
+/** Last ". " in `s` whose following character isn't a digit, so "Office No. 1" doesn't look like a sentence end. */
+function lastSentenceEnd(s: string): number {
+  let idx = s.length;
+  for (;;) {
+    idx = s.lastIndexOf(". ", idx - 1);
+    if (idx === -1) return -1;
+    const after = s.charCodeAt(idx + 2);
+    if (after < 48 || after > 57) return idx;
+  }
+}
+
 /** Cuts a meta description at a word boundary so it is not truncated mid-sentence in search results. */
 export function clampDescription(text: string, max = MAX_DESCRIPTION_LENGTH): string {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
   const cut = t.slice(0, max - 1);
-  const stop = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf(" — "), cut.lastIndexOf("; "));
+  const stop = Math.max(lastSentenceEnd(cut), cut.lastIndexOf(" — "), cut.lastIndexOf("; "));
   const base = stop > max * 0.6 ? cut.slice(0, stop + 1) : cut.slice(0, cut.lastIndexOf(" "));
   return base.replace(/[\s,;:—-]+$/, "") + (base.endsWith(".") ? "" : "…");
 }
@@ -85,3 +98,34 @@ export function jsonLdString(data: unknown) {
 
 export const orgId = `${SITE_URL}/#organization`;
 export const websiteId = `${SITE_URL}/#website`;
+
+/**
+ * The TravelAgency node for one office branch — shared by that office's own
+ * location page and /contact, so the same `@id` describes an identical
+ * entity wherever it is declared (no address/phone drift between pages).
+ */
+export function branchTravelAgencyJsonLd(
+  office: Office,
+  { email, areaServed, geo }: { email: string; areaServed?: string[]; geo?: { latitude: number; longitude: number } }
+) {
+  return {
+    "@type": "TravelAgency",
+    "@id": absoluteUrl(`/locations/${office.slug}`) + "#branch",
+    name: `${siteConfig.name} — ${office.city}`,
+    url: absoluteUrl(`/locations/${office.slug}`),
+    parentOrganization: { "@id": orgId },
+    telephone: primaryPhone(office.phone),
+    email,
+    hasMap: office.mapUrl,
+    image: absoluteUrl("/brand/logo.webp"),
+    address: { "@type": "PostalAddress", streetAddress: office.address, addressLocality: office.city, addressCountry: "PK" },
+    openingHoursSpecification: {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: siteConfig.openingHours.days,
+      opens: siteConfig.openingHours.opens,
+      closes: siteConfig.openingHours.closes,
+    },
+    ...(areaServed ? { areaServed: areaServed.map((name) => ({ "@type": "Place", name })) } : {}),
+    ...(geo ? { geo: { "@type": "GeoCoordinates", ...geo } } : {}),
+  };
+}

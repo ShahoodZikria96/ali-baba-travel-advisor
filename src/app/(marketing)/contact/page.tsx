@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { RelatedLinks } from "@/components/ui/RelatedLinks";
 import { siteLinks } from "@/lib/related";
-import { pageMetadata, absoluteUrl, orgId } from "@/lib/seo";
+import { pageMetadata, absoluteUrl, orgId, branchTravelAgencyJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Mail, MapPin, Phone, Clock } from "lucide-react";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { VisaAssessmentForm } from "@/components/forms/VisaAssessmentForm";
 import { siteConfig as bizConfig } from "@/data/site";
+import { locationExtras } from "@/data/locationExtras";
 import { getOffices, getSiteSettings, getFaqs, telHref, whatsappHref } from "@/lib/content";
 
 export const metadata: Metadata = pageMetadata({
@@ -22,16 +23,29 @@ export const metadata: Metadata = pageMetadata({
 export default async function ContactPage() {
   const [offices, siteConfig, generalFaqs] = await Promise.all([getOffices(), getSiteSettings(), getFaqs()]);
 
-  // The organisation itself (phone numbers, opening hours, social profiles) is described once in the site-wide
-  // TravelAgency schema; this page adds a ContactPage that points to it, and lists the offices as places.
+  // The HQ-level organisation (opening hours, social profiles) is described once in the site-wide TravelAgency
+  // schema (@id orgId). This page exists so a visitor can reach any of the 4 offices, so its own mainEntity is
+  // each office's own branch node — same shape and @id as that office's /locations page — not just the HQ.
+  const branchNodes = offices.map((office) =>
+    branchTravelAgencyJsonLd(office, {
+      email: siteConfig.email,
+      areaServed: locationExtras[office.slug]?.areasServed,
+      geo: office.slug === "lahore" ? bizConfig.geo : undefined,
+    })
+  );
   const contactJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ContactPage",
-    "@id": `${absoluteUrl("/contact")}#contactpage`,
-    url: absoluteUrl("/contact"),
-    name: "Contact Ali Baba Travel Advisor",
-    mainEntity: { "@id": orgId },
-    about: { "@id": orgId },
+    "@graph": [
+      ...branchNodes,
+      {
+        "@type": "ContactPage",
+        "@id": `${absoluteUrl("/contact")}#contactpage`,
+        url: absoluteUrl("/contact"),
+        name: "Contact Ali Baba Travel Advisor",
+        about: { "@id": orgId },
+        mainEntity: branchNodes.map((node) => ({ "@id": node["@id"] })),
+      },
+    ],
   };
 
   return (
@@ -77,7 +91,7 @@ export default async function ContactPage() {
                   <p className="flex items-center gap-2">
                     <Clock size={15} className="shrink-0" /> {o.hours}
                   </p>
-                  <a href={`tel:${o.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
+                  <a href={telHref(o.phone)} className="flex items-center gap-2 hover:text-primary">
                     <Phone size={15} className="shrink-0" /> {o.phone}
                   </a>
                 </div>

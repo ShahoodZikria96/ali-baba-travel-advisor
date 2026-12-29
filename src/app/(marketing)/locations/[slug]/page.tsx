@@ -6,14 +6,14 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PageHero } from "@/components/ui/PageHero";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
-import { pageMetadata, absoluteUrl, orgId, fitTitle } from "@/lib/seo";
+import { pageMetadata, branchTravelAgencyJsonLd, fitTitle } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FaqJsonLd } from "@/components/seo/FaqJsonLd";
 import { FAQAccordion } from "@/components/ui/FAQAccordion";
 import { locationExtras } from "@/data/locationExtras";
 import { siteConfig } from "@/data/site";
 import { coreServices } from "@/data/services";
-import { getOffices, getOffice, getSiteSettings, whatsappHref } from "@/lib/content";
+import { getOffices, getOffice, getSiteSettings, whatsappHref, telHref } from "@/lib/content";
 
 export async function generateStaticParams() {
   const offices = await getOffices();
@@ -41,24 +41,11 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
   const extra = locationExtras[office.slug];
   const branchJsonLd = {
     "@context": "https://schema.org",
-    "@type": "TravelAgency",
-    "@id": absoluteUrl(`/locations/${office.slug}#branch`),
-    name: `${siteConfig.name} — ${office.city}`,
-    url: absoluteUrl(`/locations/${office.slug}`),
-    parentOrganization: { "@id": orgId },
-    telephone: office.phone,
-    email: settings.email,
-    hasMap: office.mapUrl,
-    image: absoluteUrl("/brand/logo.webp"),
-    address: { "@type": "PostalAddress", streetAddress: office.address, addressLocality: office.city, addressCountry: "PK" },
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: siteConfig.openingHours.days,
-      opens: siteConfig.openingHours.opens,
-      closes: siteConfig.openingHours.closes,
-    },
-    areaServed: extra?.areasServed.map((name) => ({ "@type": "Place", name })),
-    ...(office.slug === "lahore" ? { geo: { "@type": "GeoCoordinates", latitude: siteConfig.geo.latitude, longitude: siteConfig.geo.longitude } } : {}),
+    ...branchTravelAgencyJsonLd(office, {
+      email: settings.email,
+      areaServed: extra?.areasServed,
+      geo: office.slug === "lahore" ? siteConfig.geo : undefined,
+    }),
   };
 
   return (
@@ -172,7 +159,7 @@ export default async function LocationPage({ params }: { params: Promise<{ slug:
             <p className="flex items-center gap-2">
               <Clock size={15} className="shrink-0" /> {office.hours}
             </p>
-            <a href={`tel:${office.phone.replace(/\s/g, "")}`} className="flex items-center gap-2 hover:text-primary">
+            <a href={telHref(office.phone)} className="flex items-center gap-2 hover:text-primary">
               <Phone size={15} className="shrink-0" /> {office.phone}
             </a>
           </div>

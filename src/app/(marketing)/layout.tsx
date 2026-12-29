@@ -70,12 +70,11 @@ export default async function MarketingLayout({ children }: { children: ReactNod
           opens: siteConfig.openingHours.opens,
           closes: siteConfig.openingHours.closes,
         },
-        address: openOffices.map((o) => ({
-          "@type": "PostalAddress",
-          streetAddress: o.address,
-          addressLocality: o.city,
-          addressCountry: "PK",
-        })),
+        // Scoped to the Lahore HQ only: a single address/geo/phone here would
+        // otherwise be ambiguous across 4 real offices. Each branch has its
+        // own TravelAgency node (see locations/[slug]/page.tsx) linked below.
+        ...(lahore ? { address: { "@type": "PostalAddress", streetAddress: lahore.address, addressLocality: lahore.city, addressCountry: "PK" } } : {}),
+        department: openOffices.map((o) => ({ "@id": absoluteUrl(`/locations/${o.slug}`) + "#branch" })),
       },
       {
         "@type": "WebSite",
